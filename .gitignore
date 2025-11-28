@@ -1,0 +1,157 @@
+# Ignore Visual Studio cache/options directory
+.vs/
+.vscode/
+.idea/
+
+# Ignore build results
+bin/
+obj/
+out/
+dist/
+
+# Ignore user-specific files
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.user
+*.userprefs
+
+# Ignore test results
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+# Ignore package/nuget
+.nuget/
+packages/
+*.nupkg
+*.snupkg
+
+# Ignore compiled/runtime files
+*.dll
+*.exe
+*.pdb
+*.so
+*.dylib
+
+# Ignore environment/configuration files
+.env
+.env.local
+.env.development
+.env.staging
+.env.production
+.env.*.local
+appsettings.Development.json
+appsettings.Production.json
+
+# Ignore secrets and certificates
+*.pfx
+*.key
+*.pem
+*.crt
+*.cer
+*.p12
+secrets.json
+*.keystore
+
+# Ignore IDE files
+*.code-workspace
+.editorconfig.local
+launch.json.local
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.directory
+
+# Ignore logs
+*.log
+logs/
+Logs/
+*.log.*
+
+# Ignore temporary files
+*.tmp
+*.temp
+temp/
+tmp/
+
+# Ignore Docker volumes
+docker-compose.override.yml
+
+# Ignore database files (local dev)
+*.mdf
+*.ldf
+*.db
+*.sqlite
+*.sqlite3
+
+# Ignore coverage reports
+coverage.opencover.xml
+opencover.coverage.xml
+
+# Ignore ReSharper/Rider
+.idea/
+*.sln.iml
+*.resharper
+*.resharper.user
+_ReSharper*/
+
+# Ignore Cake build files
+tools/
+build/
+
+# Ignore Azure Functions artifacts
+.azure/
+local.settings.json
+Extensions/
+
+# Ignore CDM files
+.csx
+
+# Ignore Azure DevOps artifacts
+.devops/
+.pipelines/
+
+# Ignore documentation build output
+docs/_build/
+site/
+
+# Ignore compiled Python (for scripts)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Ignore Node modules (if any frontend)
+node_modules/
+npm-debug.log
+package-lock.json
+
+# Ignore Git LFS
+.git/info/attributes
+
+# Ignore macOS
+.AppleDouble
+.LSOverride
+
+# Ignore Windows
+Desktop.ini
+
+# Ignore IntelliJ IDEs
+*.iml
+*.idea
+
+# Keep lock files in git
+!package-lock.json
+!yarn.lock
+
+# Keep configuration templates (without secrets)
+!appsettings.example.json
+!.env.example

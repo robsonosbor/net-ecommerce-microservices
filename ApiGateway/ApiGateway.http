@@ -1,0 +1,110 @@
+@Gateway_HostAddress = http://localhost:5025
+@AuthToken = 
+
+### Gateway Status Check (Public)
+GET {{Gateway_HostAddress}}/gateway/status
+Accept: application/json
+
+### Health Check (Public)
+GET {{Gateway_HostAddress}}/health
+Accept: application/json
+
+### Register User (Public)
+POST {{Gateway_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "SecurePassword123!"
+}
+
+### Login (Public) - Copy the token from response to @AuthToken above
+POST {{Gateway_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "SecurePassword123!"
+}
+
+### Get All Products (Requires Auth)
+GET {{Gateway_HostAddress}}/api/products
+Authorization: Bearer {{AuthToken}}
+Accept: application/json
+
+### Create Product (Requires Auth)
+POST {{Gateway_HostAddress}}/api/products
+Authorization: Bearer {{AuthToken}}
+Content-Type: application/json
+
+{
+  "name": "Laptop",
+  "quantity": 50
+}
+
+### Get Product by ID (Requires Auth)
+GET {{Gateway_HostAddress}}/api/products/550e8400-e29b-41d4-a716-446655440000
+Authorization: Bearer {{AuthToken}}
+Accept: application/json
+
+### Update Product (Requires Auth)
+PUT {{Gateway_HostAddress}}/api/products/550e8400-e29b-41d4-a716-446655440000
+Authorization: Bearer {{AuthToken}}
+Content-Type: application/json
+
+{
+  "name": "Updated Laptop",
+  "quantity": 45
+}
+
+### Delete Product (Requires Auth)
+DELETE {{Gateway_HostAddress}}/api/products/550e8400-e29b-41d4-a716-446655440000
+Authorization: Bearer {{AuthToken}}
+
+### Get All Orders (Requires Auth)
+GET {{Gateway_HostAddress}}/api/order
+Authorization: Bearer {{AuthToken}}
+Accept: application/json
+
+### Create Order (Requires Auth)
+POST {{Gateway_HostAddress}}/api/order
+Authorization: Bearer {{AuthToken}}
+Content-Type: application/json
+
+{
+  "customerId": "550e8400-e29b-41d4-a716-446655440001",
+  "items": [
+    {
+      "productId": "550e8400-e29b-41d4-a716-446655440000",
+      "productName": "Laptop",
+      "quantity": 1,
+      "unitPrice": 999.99
+    }
+  ]
+}
+
+### Get Order by ID (Requires Auth)
+GET {{Gateway_HostAddress}}/api/order/550e8400-e29b-41d4-a716-446655440002
+Authorization: Bearer {{AuthToken}}
+Accept: application/json
+
+### Update Order (Requires Auth)
+PUT {{Gateway_HostAddress}}/api/order/550e8400-e29b-41d4-a716-446655440002
+Authorization: Bearer {{AuthToken}}
+Content-Type: application/json
+
+{
+  "customerId": "550e8400-e29b-41d4-a716-446655440001",
+  "items": [
+    {
+      "productId": "550e8400-e29b-41d4-a716-446655440000",
+      "productName": "Laptop",
+      "quantity": 2,
+      "unitPrice": 999.99
+    }
+  ]
+}
+
+### Delete Order (Requires Auth)
+DELETE {{Gateway_HostAddress}}/api/order/550e8400-e29b-41d4-a716-446655440002
+Authorization: Bearer {{AuthToken}}

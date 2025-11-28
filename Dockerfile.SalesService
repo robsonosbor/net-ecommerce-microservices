@@ -1,0 +1,55 @@
+# Multi-stage build for SalesService
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+
+WORKDIR /src
+
+# Copy project files
+COPY ["SalesService/SalesService.Api/SalesService.Api.csproj", "SalesService.Api/"]
+COPY ["SalesService/SalesService.Application/SalesService.Application.csproj", "SalesService.Application/"]
+COPY ["SalesService/SalesService.Domain/SalesService.Domain.csproj", "SalesService.Domain/"]
+COPY ["SalesService/SalesService.Infrastructure/SalesService.Infrastructure.csproj", "SalesService.Infrastructure/"]
+COPY ["SharedEvents/SharedEvents.csproj", "SharedEvents/"]
+
+# Restore dependencies
+RUN dotnet restore "SalesService.Api/SalesService.Api.csproj"
+
+# Copy all source code
+COPY . .
+
+# Build in Release mode
+RUN dotnet build "SalesService.Api/SalesService.Api.csproj" -c Release -o /app/build
+
+# Publish
+FROM build AS publish
+RUN dotnet publish "SalesService.Api/SalesService.Api.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+# Runtime image
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
+
+WORKDIR /app
+
+# Create non-root user for security
+RUN useradd -m -u 1001 appuser
+
+# Copy published application
+COPY --from=publish --chown=appuser:appuser /app/publish .
+
+# Create directories for logs and certificates
+RUN mkdir -p /app/Logs /app/Certs && chown appuser:appuser /app/Logs /app/Certs
+
+# Switch to non-root user
+USER appuser
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD dotnet /app/SalesService.Api.dll --help || exit 1
+
+# Expose ports
+EXPOSE 5263 5264
+
+# Set environment
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=https://+:5264;http://+:5263
+
+# Entry point
+ENTRYPOINT ["dotnet", "SalesService.Api.dll"]

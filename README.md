@@ -1,4 +1,4 @@
-# 🛍️ E-Commerce Microsserviços
+# E-Commerce Microsserviços
 
 Uma solução de microsserviços pronta para produção em .NET 9 para plataformas de e-commerce, apresentando API Gateway centralizado, mensagens assíncronas, autenticação JWT e arquitetura limpa.
 
@@ -6,7 +6,7 @@ Uma solução de microsserviços pronta para produção em .NET 9 para plataform
 [![Licença](https://img.shields.io/badge/licença-MIT-blue)](#licença)
 [![Versão .NET](https://img.shields.io/badge/.NET-9.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/9.0)
 
-## 📋 Índice
+## Índice
 
 - [Arquitetura](#-arquitetura)
 - [Funcionalidades](#-funcionalidades)
@@ -23,7 +23,7 @@ Uma solução de microsserviços pronta para produção em .NET 9 para plataform
 
 ---
 
-## 🏗️ Arquitetura
+## Arquitetura
 
 ```
 ┌────────────────────────────────────────────────────────────────┐
@@ -67,7 +67,7 @@ Uma solução de microsserviços pronta para produção em .NET 9 para plataform
 
 ---
 
-## ✨ Funcionalidades
+## Funcionalidades
 
 - ✅ **Arquitetura Limpa** — Camadas Domain, Application, Infrastructure, Api
 - ✅ **API Gateway** — Proxy reverso YARP com validação JWT
@@ -85,7 +85,7 @@ Uma solução de microsserviços pronta para produção em .NET 9 para plataform
 
 ---
 
-## 🛠️ Stack Técnico
+## Stack Técnico
 
 | Componente | Tecnologia | Versão |
 |-----------|-----------|---------|
@@ -101,7 +101,7 @@ Uma solução de microsserviços pronta para produção em .NET 9 para plataform
 
 ---
 
-## 🚀 Início Rápido
+## Início Rápido
 
 ### Pré-requisitos
 
@@ -211,7 +211,7 @@ open http://localhost:5057/swagger/index.html  # Serviço de Stock
 
 ---
 
-## 📁 Estrutura do Projeto
+## Estrutura do Projeto
 
 ```
 Ecommerce-microsservicos/
@@ -294,7 +294,7 @@ Ecommerce-microsservicos/
 
 ---
 
-## 🔌 Endpoints da API
+## Endpoints da API
 
 ### Autenticação (Sem Autorização Necessária)
 
@@ -332,7 +332,7 @@ Ecommerce-microsservicos/
 
 ---
 
-## ⚙️ Configuração
+## Configuração
 
 ### Variáveis de Ambiente
 
@@ -392,7 +392,7 @@ Exemplo de configuração de produção:
 
 ---
 
-## 🗄️ Banco de Dados
+## Banco de Dados
 
 ### Migrations
 
@@ -428,7 +428,7 @@ dotnet ef migrations remove
 
 ---
 
-## ✅ Testes
+## Testes
 
 ### Executar Testes Unitários
 
@@ -466,7 +466,7 @@ Test Run Successful
 
 ---
 
-## 🐳 Docker e Containerização
+## Docker e Containerização
 
 ### Executar com Docker Compose (Desenvolvimento)
 
@@ -490,7 +490,7 @@ docker run -p 5263:5263 ecommerce-salesservice:1.0
 
 ---
 
-## 📤 Deploy
+## Deploy
 
 ### Pré-requisitos para Produção
 
@@ -520,7 +520,7 @@ dotnet publish -c Release --self-contained -r win-x64
 
 ---
 
-## 🤝 Contribuindo
+## Contribuindo
 
 Contribuições são bem-vindas! Por favor, siga estes passos:
 
@@ -539,23 +539,13 @@ Contribuições são bem-vindas! Por favor, siga estes passos:
 
 ---
 
-## 📝 Licença
+## Licença
 
 Este projeto está licenciado sob a Licença MIT — veja o arquivo [LICENSE](LICENSE) para detalhes.
 
 ---
 
-## 📞 Suporte
-
-Para problemas, dúvidas ou solicitações de features:
-
-- **Issues**: [GitHub Issues](https://github.com/seususario/Ecommerce-microsservicos/issues)
-- **Discussões**: [GitHub Discussions](https://github.com/seususario/Ecommerce-microsservicos/discussions)
-- **Documentação**: Veja pasta [docs/](./docs/)
-
----
-
-## 🔗 Recursos Úteis
+## Recursos Úteis
 
 - [Documentação .NET 9](https://learn.microsoft.com/en-us/dotnet/core/)
 - [ASP.NET Core Microsserviços](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/)

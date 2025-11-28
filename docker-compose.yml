@@ -1,0 +1,160 @@
+version: '3.8'
+
+services:
+  # SQL Server (SalesDb & StockDb)
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: ecommerce-sqlserver
+    environment:
+      SA_PASSWORD: ${SQLSERVER_PASSWORD:-YourPassword123!}
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql/data
+      - ./scripts/sqlserver-init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${SQLSERVER_PASSWORD:-YourPassword123!}", "-Q", "SELECT 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: ecommerce-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Sales Service
+  salesservice.api:
+    image: ecommerce-salesservice:latest
+    container_name: ecommerce-salesservice-api
+    build:
+      context: ./SalesService/SalesService.Api
+      dockerfile: Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=https://+:5264;http://+:5263
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=SalesDb_Prod;User Id=sa;Password=${SQLSERVER_PASSWORD:-YourPassword123!};Encrypt=True;TrustServerCertificate=True;
+      - JwtSettings__SecretKey=${JWT_SECRET_KEY:-your-production-secret-key-minimum-32-characters}
+      - JwtSettings__Issuer=${JWT_ISSUER:-https://localhost}
+      - JwtSettings__Audience=${JWT_AUDIENCE:-ecommerce-api}
+      - RabbitMQ__Host=rabbitmq
+      - RabbitMQ__Port=5672
+      - RabbitMQ__User=${RABBITMQ_USER:-guest}
+      - RabbitMQ__Password=${RABBITMQ_PASSWORD:-guest}
+      - Logging__LogLevel__Default=Information
+      - Logging__LogLevel__Microsoft=Warning
+    ports:
+      - "5263:5263"
+      - "5264:5264"
+    volumes:
+      - ./Logs/SalesService:/app/Logs
+      - ./certs/salesservice.pfx:/app/cert.pfx:ro
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5263/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Stock Service
+  stockservice.api:
+    image: ecommerce-stockservice:latest
+    container_name: ecommerce-stockservice-api
+    build:
+      context: ./StockService/StockService.Api
+      dockerfile: Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=https://+:5058;http://+:5057
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=StockDb_Prod;User Id=sa;Password=${SQLSERVER_PASSWORD:-YourPassword123!};Encrypt=True;TrustServerCertificate=True;
+      - JwtSettings__SecretKey=${JWT_SECRET_KEY:-your-production-secret-key-minimum-32-characters}
+      - JwtSettings__Issuer=${JWT_ISSUER:-https://localhost}
+      - JwtSettings__Audience=${JWT_AUDIENCE:-ecommerce-api}
+      - RabbitMQ__Host=rabbitmq
+      - RabbitMQ__Port=5672
+      - RabbitMQ__User=${RABBITMQ_USER:-guest}
+      - RabbitMQ__Password=${RABBITMQ_PASSWORD:-guest}
+      - Logging__LogLevel__Default=Information
+      - Logging__LogLevel__Microsoft=Warning
+    ports:
+      - "5057:5057"
+      - "5058:5058"
+    volumes:
+      - ./Logs/StockService:/app/Logs
+      - ./certs/stockservice.pfx:/app/cert.pfx:ro
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5057/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # API Gateway
+  apigateway:
+    image: ecommerce-apigateway:latest
+    container_name: ecommerce-apigateway
+    build:
+      context: ./ApiGateway
+      dockerfile: Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=https://+:5026;http://+:5025
+      - ReverseProxy__Clusters__sales__Destinations__salesService__Address=https://salesservice.api:5264
+      - ReverseProxy__Clusters__stock__Destinations__stockService__Address=https://stockservice.api:5058
+    ports:
+      - "5025:5025"
+      - "5026:5026"
+    volumes:
+      - ./Logs/ApiGateway:/app/Logs
+      - ./certs/gateway.pfx:/app/cert.pfx:ro
+    depends_on:
+      - salesservice.api
+      - stockservice.api
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5025/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  ecommerce-network:
+    driver: bridge
+
+volumes:
+  sqlserver-data:
+    driver: local
+  rabbitmq-data:
+    driver: local
